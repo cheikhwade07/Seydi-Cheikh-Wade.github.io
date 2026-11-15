@@ -26,6 +26,7 @@ if (existsSync(join('dist', 'assets'))) {
 const publicAssets = [
   'ChizuCode.png',
   'CrisisCenterPage.png',
+  'CrisisCenterRebuild.webp',
   'JasmineConseil.png',
   'JasmineDiagram.png',
   'portrait.png',

@@ -122,7 +122,7 @@ const VOLUNTEERING = [
     bullets: [
       "Rebuilt the public website for Crisis Center, Inc. as part of a volunteer team serving 30,000+ people annually across Central Alabama, with 14 reusable templates, 6 filters, and Quick Exit safety controls.",
     ],
-    image: "CrisisCenterPage.png",
+    image: "CrisisCenterRebuild.webp",
     siteUrl: "https://www.crisiscenterbham.org/",
     orgUrl: "https://www.developforgood.org/",
   },

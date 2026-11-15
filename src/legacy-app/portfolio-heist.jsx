@@ -625,9 +625,9 @@ function HeistTheme({ accent, showGithub }) {
               <div className="h-volunteer-body">
                 <div>
                   <div className="h-shot-frame">
-                    <img src={volunteering.image} alt="Crisis Center homepage screenshot" loading="lazy" decoding="async" />
+                    <img src={volunteering.image} alt="Rebuilt Crisis Center website showing 2025 impact statistics" loading="lazy" decoding="async" />
                   </div>
-                  <div className="h-img-caption">Crisis Center public website</div>
+                  <div className="h-img-caption">Our rebuilt Crisis Center website</div>
                 </div>
                 <div className="h-volunteer-copy">
                   <h3>{volunteering.client}</h3>
