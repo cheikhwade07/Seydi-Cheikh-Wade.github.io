@@ -145,10 +145,7 @@ function EditorialTheme({ accent, showGithub, showNow }) {
             <image-slot id="cheikh-portrait" shape="rounded" radius="14"
               style={{width:'100%',aspectRatio:'4/5',marginBottom:24,display:'block',background:rule,border:`1px solid ${rule}`}}
               placeholder="Drop your headshot here"></image-slot>
-            <p className="e-blurb">
-              Hey — I'm Cheikh. Third-year software engineering at Carleton. I've shipped
-              <b>&nbsp;ML for government&nbsp;</b> and built RAG pipelines at hackathons.
-            </p>
+            <p className="e-blurb">{ME.blurb}</p>
             <div className="e-info">
               <div className="e-row row"><span>Location</span><b>Ottawa, ON</b></div>
               <div className="e-row row"><span>Program</span><b>B.Eng. SE · Carleton</b></div>
@@ -250,7 +247,7 @@ function EditorialTheme({ accent, showGithub, showNow }) {
                 <div className="w">{ed.period} · {ed.where} · GPA {ed.gpa}</div>
                 <ul>
                   <li>Coursework: {ed.coursework.join(", ")}.</li>
-                  <li>{ed.clearance} security clearance.</li>
+                  <li>{ed.status}.</li>
                 </ul>
               </div>
             ))}

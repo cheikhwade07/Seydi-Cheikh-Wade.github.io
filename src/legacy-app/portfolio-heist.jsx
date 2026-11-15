@@ -171,7 +171,7 @@ function PortraitFrame({ src }) {
     <div className="h-portrait-wrap">
       <div className="h-portrait">
         <div className="h-portrait-img">
-          <img src={src} alt="Seydi Cheikh Wade" />
+          <img src={src} alt="Seydi Cheikh Wade" loading="eager" fetchpriority="high" decoding="async" />
         </div>
       </div>
     </div>
@@ -255,7 +255,7 @@ function OtherProjectCard({ project, delay = 0 }) {
 function ExperienceLogo({ src, alt, variant = "small" }) {
   return (
     <div className={`h-exp-logo ${variant}`}>
-      <img src={src} alt={alt} />
+      <img src={src} alt={alt} loading="lazy" decoding="async" />
     </div>
   );
 }
@@ -528,7 +528,7 @@ function HeistTheme({ accent, showGithub }) {
         </section>
 
         <Reveal as="section" id="projects" data-nav-section="projects" className="h-section">
-          <SectionHeader num="01" title="Featured Projects" meta="/ 2 ENTRIES · 2025–2026" />
+          <SectionHeader num="01" title="Featured Projects" meta={`/ ${FEATURED_PROJECTS.length} ENTRIES · 2025–2026`} />
           <div className="h-featured-list">
             {FEATURED_PROJECTS.map((project, index) => (
               <Reveal key={project.id} className="h-card h-featured-card" delay={index * 80}>
@@ -540,7 +540,7 @@ function HeistTheme({ accent, showGithub }) {
                 <div className="h-featured-body">
                   <div>
                     <div className="h-shot-frame">
-                      <img src={project.image} alt={`${project.name} product screenshot`} />
+                      <img src={project.image} alt={`${project.name} product screenshot`} loading="lazy" decoding="async" />
                     </div>
                   </div>
                   <div className="h-featured-copy">
@@ -564,7 +564,7 @@ function HeistTheme({ accent, showGithub }) {
           <SectionHeader num="02" title="Experience" meta="/ CO-OPS" />
           <div className="h-experience-list">
             <Reveal className="h-card h-work-card statcan">
-              <div className="h-current-badge"><i />Current</div>
+              {statcan.current && <div className="h-current-badge"><i />Current</div>}
               <div className="h-work-head">
                 <div className="h-work-title-row">
                   <div>
@@ -616,7 +616,7 @@ function HeistTheme({ accent, showGithub }) {
           <div className="h-volunteer-list">
             <Reveal className="h-card h-volunteer-card">
               <div className="h-card-sheen" />
-              <div className="h-current-badge"><i />Current</div>
+              {volunteering.current && <div className="h-current-badge"><i />Current</div>}
               <div className="h-work-head">
                 <h3 className="h-work-role">{volunteering.role}</h3>
                 <div className="h-work-org">{volunteering.org} · {volunteering.client}</div>
@@ -625,9 +625,9 @@ function HeistTheme({ accent, showGithub }) {
               <div className="h-volunteer-body">
                 <div>
                   <div className="h-shot-frame">
-                    <img src={volunteering.image} alt="Current Crisis Center homepage screenshot" />
+                    <img src={volunteering.image} alt="Crisis Center homepage screenshot" loading="lazy" decoding="async" />
                   </div>
-                  <div className="h-img-caption">The site we're redesigning</div>
+                  <div className="h-img-caption">Crisis Center public website</div>
                 </div>
                 <div className="h-volunteer-copy">
                   <h3>{volunteering.client}</h3>
@@ -643,7 +643,7 @@ function HeistTheme({ accent, showGithub }) {
         </Reveal>
 
         <Reveal as="section" data-nav-section="projects" className="h-section">
-          <SectionHeader num="04" title="Other Projects" meta="/ FROM GITHUB" />
+          <SectionHeader num="04" title="Other Projects" meta="/ MORE BUILDS" />
           <div className="h-other-grid">
             {OTHER_PROJECTS.map((project, index) => (
               <OtherProjectCard key={project.id} project={project} delay={index * 80} />
@@ -709,7 +709,7 @@ function HeistTheme({ accent, showGithub }) {
                 <LinkButton href={ME.resumeUrl} primary download>Download Resume ↓</LinkButton>
               </div>
               <Reveal className="h-resume-preview">
-                <img className="h-resume-img" src={ME.resumePreview} alt="Resume first page preview" />
+                <img className="h-resume-img" src={ME.resumePreview} alt="Resume first page preview" loading="lazy" decoding="async" />
               </Reveal>
             </div>
           </div>

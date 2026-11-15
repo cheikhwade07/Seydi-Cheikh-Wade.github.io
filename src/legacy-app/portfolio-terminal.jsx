@@ -173,12 +173,7 @@ function TerminalTheme({ accent, showGithub, showNow }) {
           <pre className="t-ascii">{ascii}</pre>
           <div className="t-prompt"><b>cheikh@portfolio</b> <em>~</em> $ <em>cat about.md</em></div>
           <h1 className="t-title"><span className="at">#</span> Seydi Cheikh Wade</h1>
-          <p className="t-sub">
-            Third-year software engineering at Carleton. I've deployed
-            <span className="hl"> ML systems</span> for a federal government client and built
-            <span className="hl"> RAG pipelines</span> at hackathons. Currently on co-op at
-            Statistics Canada, working on data infrastructure.
-          </p>
+          <p className="t-sub">{ME.blurb}</p>
           <div className="t-tags">
             <span className="t-tag on">AI / ML</span>
             <span className="t-tag on">full-stack</span>
@@ -258,7 +253,7 @@ function TerminalTheme({ accent, showGithub, showNow }) {
                 <div className="when">{ed.period} · {ed.where} · GPA {ed.gpa}</div>
                 <ul>
                   <li>Coursework: {ed.coursework.join(", ")}.</li>
-                  <li>{ed.clearance} security clearance.</li>
+                  <li>{ed.status}.</li>
                 </ul>
               </div>
             ))}

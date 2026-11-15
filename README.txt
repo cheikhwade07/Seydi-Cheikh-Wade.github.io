@@ -1,8 +1,10 @@
-# seydi-cheikh-wade.github.io
+# seydiwade.wiki
 
 Personal portfolio for Seydi Cheikh Wade.
 
-The original single-file React bundle is preserved in legacy/index.html. The deployed site now builds through Vite using the same extracted React modules from that bundle.
+Built with React and Vite, deployed through GitHub Pages, and served from https://seydiwade.wiki.
+
+Portfolio content is maintained in src/legacy-app/portfolio-data.js. See HANDOFF.md for the full editing and deployment workflow.
 
 Local commands:
 npm install

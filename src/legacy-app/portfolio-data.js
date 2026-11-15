@@ -1,26 +1,26 @@
-// portfolio-data.js - content layer for Cheikh's portfolio (May 2026).
+// portfolio-data.js - content layer for Seydi's portfolio (November 2026).
 
 const ME = {
   name: "Seydi Cheikh Wade",
   short: "Cheikh",
-  role: "Software Engineering · Carleton '28",
+  role: "Software Engineering (Co-op) · Carleton · Graduating May 2028",
   blurb:
-    "I like building software that matters to real people, and I keep trying to understand more of the stack behind it. Shipping ML for a customs agency and building hackathon tools under pressure made me more curious about how systems work, where they break, and how to make them sturdier.",
+    "I build reliable data and AI systems, from statistical production for Canada's nationwide Uniform Crime Reporting Survey to an ML system supporting Senegalese Customs and award-winning RAG tools.",
   location: "Ottawa, ON",
   email: "seydicheikhwade@gmail.com",
   universityEmail: "seydiwade@cmail.carleton.ca",
   phone: "+1 (514) 431-3541",
-  site: "cheikhwade.com",
+  site: "seydiwade.wiki",
   github: "https://github.com/cheikhwade07",
   linkedin: "https://www.linkedin.com/in/seydi-c",
   resumeUrl: "SeydiCheikhWade_resume.pdf",
-  resumePreview: "Resume-2028.jpg",
+  resumePreview: "Resume-2026-11.jpg",
   statusLines: [
-    { text: "Open-Source Statistical Programmer", org: "Statistics Canada" },
-    { text: "Ex Junior Data Scientist", org: "Jasmine Conseil" },
+    { text: "Statistical Developer (Co-op)", org: "Statistics Canada" },
+    { text: "Junior Data Scientist (Co-op)", org: "Jasmine Conseil" },
     { text: "Software Engineer (Volunteer)", org: "Develop for Good" },
-    { text: "2x Hackathon Winner", org: null },
-    { text: "B.Eng. Software Engineering", org: "Carleton University" },
+    { text: "3x Hackathon Winner", org: null },
+    { text: "B.Eng. Software Engineering (Co-op)", org: "Carleton University" },
   ],
 };
 
@@ -28,9 +28,9 @@ const FEATURED_PROJECTS = [
   {
     id: "chizu",
     name: "ChizuCode",
-    tagline: "A RAG pipeline that teaches your codebase back to you.",
+    tagline: "Source-grounded RAG for understanding unfamiliar GitHub repositories.",
     description:
-      "Onboarding onto a new codebase is slow — you don't know what files do, how they connect, or where to start asking questions. ChizuCode ingests a GitHub repo, generates dual embeddings (Gemini for summaries, Voyage AI for raw code), stores vectors in pgvector, and clusters files into semantic domains so you can explore visually. Scoped retrieval lets you ask questions grounded in the actual code.",
+      "Won MLH Best Use of Gemini API at ConHacks 2026 with a two-phase LLM pipeline that chunks repositories, generates Gemini summaries and Voyage AI embeddings, and clusters code into domains. Hybrid RAG retrieval combines semantic and code embeddings in pgvector, merges them with reciprocal rank fusion, and rejects irrelevant matches before answering with sources.",
     stack: ["Next.js", "FastAPI", "PostgreSQL", "pgvector", "Gemini API", "Voyage AI"],
     award: "MLH · Best Use of Gemini API",
     hackathon: "ConHacks 2026",
@@ -43,10 +43,10 @@ const FEATURED_PROJECTS = [
   {
     id: "soki",
     name: "Soki",
-    tagline: "AI study platform — upload notes, get flashcards, retain more.",
+    tagline: "A Gemini-powered study platform with adaptive review scheduling.",
     description:
-      "Students re-read notes passively because making good flashcards is tedious. Soki takes a PDF upload, parses it, sends structured prompts to Gemini, and returns flashcards and quizzes tailored to the source material. An FSRS-based scheduler adapts review intervals to how well you actually retain each card.",
-    stack: ["Next.js", "FastAPI", "PostgreSQL", "Gemini API", "FSRS"],
+      "Won 1st place in AI Automation and runner-up in Best Language Cognition at Carleton MindHack. Built a full-stack AI study platform with PDF parsing, Gemini-generated flashcards, and FSRS scheduling.",
+    stack: ["Next.js", "FastAPI", "Gemini API", "FSRS"],
     award: "1st Place · AI Automation",
     hackathon: "Carleton MindHack 2026",
     role: "Team of 3",
@@ -60,16 +60,21 @@ const FEATURED_PROJECTS = [
 const EXPERIENCE = [
   {
     id: "statcan",
-    role: "Open-Source Statistical Programmer (Co-op)",
+    role: "Statistical Developer (Co-op)",
     org: "Statistics Canada",
     logo: "StatCan.png",
     context: "Federal Government",
-    period: "May – Aug 2026",
+    period: "May 2026 – Present",
     where: "Ottawa, ON",
     current: true,
     description:
-      "Currently contributing to the migration of legacy SAS programs to Python, modernizing data processing workflows for a federal statistical agency. Building and maintaining ETL pipelines for large-scale statistical data, ensuring integrity across transformation stages for downstream analysis.",
-    stack: ["Python", "pandas", "SAS", "ETL"],
+      "Built and validated 50+ analytical programs in R using a self-developed five-stage method, supporting Statistics Canada's nationwide Uniform Crime Reporting Survey. Built automated output-conformance validation that compares files, rows, columns, keys, and values against reference outputs, with guards that stop execution on column-type or join-key failures. Proposed a GitLab-based code-management strategy that secured Centre-level approval and now support its implementation across the division.",
+    bullets: [
+      "Built and validated 50+ analytical programs in R using a self-developed five-stage method, supporting Statistics Canada's nationwide Uniform Crime Reporting Survey.",
+      "Built automated output-conformance validation comparing files, rows, columns, keys, and values against reference outputs, with guards that stop execution on column-type or join-key failures.",
+      "Proposed and presented a GitLab-based code-management strategy to the Unit Head, replacing fragmented local and shared-folder workflows; secured Centre-level approval and now support implementation across the division.",
+    ],
+    stack: ["R", "Data Validation", "GitLab", "Version Control"],
     repoUrl: null,
   },
   {
@@ -77,13 +82,18 @@ const EXPERIENCE = [
     role: "Junior Data Scientist (Co-op)",
     org: "Jasmine Conseil",
     logo: "JasmineConseil.png",
-    context: "Federal Government Client",
+    context: "Government Contractor",
     period: "Jun – Sep 2025",
     where: "Laval, QC",
     current: false,
     description:
-      "The Senegalese Customs Administration needed a way to automate control circuit assignment across 10,000+ import declarations — a process tied to 40% of national budget operations. I built the ML prediction system end-to-end: benchmarked 5+ classifiers, selected MLPClassifier+PCA (ROC-AUC 0.99, F1 0.86 on imbalanced data), and deployed it as a FastAPI REST API on a DigitalOcean Linux VM with firewalld rules and a MuleSoft Anypoint proxy. The prototype I built is now being used to develop a production system for Senegalese Customs.",
-    stack: ["Python", "scikit-learn", "FastAPI", "DigitalOcean", "MuleSoft"],
+      "Built an ML prediction system for Senegalese Customs to automate control circuit assignment across 10,000+ import declarations tied to 40% of national budget operations. Benchmarked 5+ classifiers, selected MLPClassifier+PCA at ROC-AUC 0.99 and F1-score 0.86, and deployed the model through FastAPI on a DigitalOcean Linux VM behind a MuleSoft Anypoint proxy.",
+    bullets: [
+      "Built an ML prediction system for Senegalese Customs to automate control circuit assignment across 10,000+ import declarations tied to 40% of national budget operations.",
+      "Benchmarked 5+ classifiers; selected MLPClassifier+PCA at ROC-AUC 0.99 and F1-score 0.86 on imbalanced data, then serialized it with Joblib.",
+      "Deployed the model as a FastAPI REST API on a DigitalOcean Linux VM with Pydantic validation, Swagger docs, firewalld rules, and a MuleSoft Anypoint proxy.",
+    ],
+    stack: ["Python", "scikit-learn", "FastAPI", "Pydantic", "DigitalOcean", "MuleSoft"],
     hasDiagram: true,
     diagramLabels: {
       source: "Système GAINDE",
@@ -106,9 +116,12 @@ const VOLUNTEERING = [
     client: "Crisis Center, Inc.",
     period: "May – Aug 2026",
     where: "Remote",
-    current: true,
+    current: false,
     description:
-      "Crisis Center, Inc. runs crisis and suicide hotlines, sexual assault support, recovery programs, and youth services across six counties in Central Alabama — serving over 30,000 people. Their website is often the first point of contact for someone in crisis. I'm part of a volunteer engineering team redesigning and rebuilding that digital front door, contributing to UX research, information architecture, and implementation.",
+      "Rebuilt the public website for Crisis Center, Inc. as part of a volunteer team serving 30,000+ people annually across Central Alabama, creating clearer crisis-resource pathways with 14 reusable templates, 6 filters, and Quick Exit safety controls.",
+    bullets: [
+      "Rebuilt the public website for Crisis Center, Inc. as part of a volunteer team serving 30,000+ people annually across Central Alabama, with 14 reusable templates, 6 filters, and Quick Exit safety controls.",
+    ],
     image: "CrisisCenterPage.png",
     siteUrl: "https://www.crisiscenterbham.org/",
     orgUrl: "https://www.developforgood.org/",
@@ -116,39 +129,30 @@ const VOLUNTEERING = [
 ];
 
 const SKILLS = [
-  { group: "Languages", items: ["Python", "SQL", "Java", "C", "C++", "JavaScript", "TypeScript"] },
-  { group: "ML / Data", items: ["scikit-learn", "pandas", "NumPy", "MLP / XGBoost / SVM", "PCA", "ROC-AUC", "Imbalanced data"] },
-  { group: "Frameworks", items: ["FastAPI", "Next.js", "Pydantic", "Joblib", "NextAuth", "JDBC", "Jupyter"] },
-  { group: "Infra & Cloud", items: ["PostgreSQL", "pgvector", "Docker", "Linux CLI", "DigitalOcean", "MuleSoft", "Git"] },
+  { group: "Languages", items: ["Python", "TypeScript", "JavaScript", "SQL", "R", "Java", "C", "C++"] },
+  { group: "LLM & RAG", items: ["Gemini API", "RAG", "Hybrid Retrieval", "pgvector", "Embeddings", "Reciprocal Rank Fusion", "Voyage AI"] },
+  { group: "ML / Data Science", items: ["PyTorch", "Deep Learning", "YOLOv8", "Computer Vision", "scikit-learn", "pandas", "NumPy", "PCA", "Feature Engineering", "ROC-AUC / F1"] },
+  { group: "Application Stack", items: ["FastAPI", "REST APIs", "SSE", "Pydantic", "Joblib", "React", "Next.js", "NextAuth", "JDBC", "PostgreSQL"] },
+  { group: "Developer Tools", items: ["Git", "GitHub", "Bitbucket", "Docker", "Linux CLI", "bash", "Jira", "Confluence"] },
+  { group: "Cloud & Infrastructure", items: ["DigitalOcean", "MuleSoft Anypoint"] },
 ];
 
 let CONTRIB = Array.from({ length: 52 }, () => Array.from({ length: 7 }, () => 0));
 
 const OTHER_PROJECTS = [
   {
-    id: "drone",
-    name: "Firefighting-Drone-Swarm",
-    tagline: "SYSC 3303A - RealTime Concurrent Systems - Winter 2026",
-    language: "Java",
-    stars: 1,
-    repoUrl: "https://github.com/cheikhwade07/Firefighting-Drone-Swarm",
+    id: "fallback",
+    name: "Fallback",
+    tagline: "Edge man-down detector using YOLOv8 pose estimation on QNX/Raspberry Pi 5, so alarms need no network, with a FastAPI/SSE cloud layer sending A* routes and grounded Gemini briefings to a Next.js dashboard.",
+    stack: ["Python", "YOLOv8", "QNX", "FastAPI", "Next.js", "SSE", "Gemini"],
+    repoUrl: "https://github.com/cheikhwade07/Fallback",
   },
   {
-    id: "relax",
-    name: "relax-query-processor",
-    tagline:
-      "A mini relational algebra engine inspired by the Relax system, built in Java in the scope of COMP 3005 (Database Management Systems) at Carleton University.",
-    language: "Java",
-    stars: 1,
-    repoUrl: "https://github.com/cheikhwade07/relax-query-processor",
-  },
-  {
-    id: "uno",
-    name: "Multiplayer-UNO-Game-Java-MVC-Architecture",
-    tagline: "Multiplayer UNO with MVC architecture and socket networking.",
-    language: "Java",
-    stars: 1,
-    repoUrl: "https://github.com/cheikhwade07/Multiplayer-UNO-Game-Java-MVC-Architecture",
+    id: "northflow",
+    name: "NorthFlow",
+    tagline: "1st place, CGI Challenge at Hack the Hill III (team of 4): a fetch-and-cache translation layer that unifies fragmented utility data without a legacy rebuild, projecting positive ROI within 12 months.",
+    stack: ["Python", "React", "PostgreSQL"],
+    repoUrl: "https://devpost.com/software/northflow",
   },
 ];
 
@@ -213,19 +217,17 @@ const EDUCATION = [
     school: "Carleton University",
     degree: "B.Eng. Software Engineering (Co-op)",
     gpa: "3.6 / 4.0",
-    period: "2023 – 2028",
+    period: "Graduating May 2028",
     where: "Ottawa, ON",
-    clearance: "Reliability Status",
+    status: "Reliability Status",
     coursework: [
-      "Database Management Systems",
+      "Database Systems",
       "Algorithms & Data Structures",
-      "Real-Time Concurrent Systems",
       "Operating Systems",
-      "Software Architecture & Design",
-      "Programming Languages",
       "OO Software Development",
-      "Computer Organization & Architecture",
-      "Linear Algebra",
+      "Real-Time Concurrent Systems",
+      "Requirements Engineering",
+      "Computer Architecture",
     ],
   },
 ];
