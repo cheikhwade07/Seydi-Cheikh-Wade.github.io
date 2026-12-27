@@ -195,42 +195,16 @@ function StatusLine({ line }) {
   );
 }
 
-function JasmineDiagram({ labels }) {
-  const text = (value, x, y, className = "j-label", anchor = "middle") => (
-    <text x={x} y={y} className={className} textAnchor={anchor}>
-      {String(value).split("\n").map((line, index) => (
-        <tspan key={line + index} x={x} dy={index ? 14 : 0}>{line}</tspan>
-      ))}
-    </text>
-  );
-  const node = (x, y, w, h, label, className = "") => (
-    <g className={`j-node ${className}`}>
-      <rect x={x} y={y} width={w} height={h} rx="8" />
-      {text(label, x + w / 2, y + h / 2 - 7, "j-node-label")}
-    </g>
-  );
-
+function Flow({ steps, label }) {
   return (
-    <svg className="h-jasmine-svg" viewBox="0 0 900 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Jasmine Conseil customs risk prediction system diagram">
-      <defs>
-        <marker id="j-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-          <path d="M0,0 L0,6 L9,3 z" />
-        </marker>
-      </defs>
-      <path className="j-flow" d="M164 121H300" />
-      <path className="j-flow" d="M440 121H560" />
-      <path className="j-flow" d="M705 121H760" />
-      <path className="j-flow" d="M632 158V218" />
-      {node(24, 84, 140, 74, labels.source)}
-      {node(300, 84, 140, 74, labels.proxy)}
-      {node(560, 84, 145, 74, labels.api, "primary")}
-      {node(760, 84, 118, 74, labels.output)}
-      {node(520, 218, 205, 74, labels.model, "model")}
-      {text(labels.sourceData, 232, 48, "j-data")}
-      {text(labels.receivedData || labels.sourceData, 500, 48, "j-data")}
-      <path className="j-scan" d="M26 184H874" />
-      <path className="j-scan dim" d="M420 302H745" />
-    </svg>
+    <ol className="h-flow" aria-label={label}>
+      {steps.map((step) => (
+        <li key={step.title}>
+          <strong>{step.title}</strong>
+          <span>{step.text}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -382,6 +356,7 @@ function HeistTheme({ accent, showGithub }) {
 
   const jasmine = EXPERIENCE.find((item) => item.id === "jasmine") || EXPERIENCE[0];
   const statcan = EXPERIENCE.find((item) => item.id === "statcan") || EXPERIENCE[1];
+  const nrc = EXPERIENCE.find((item) => item.id === "nrc");
   const volunteering = VOLUNTEERING[0];
   const formatContribDate = (date) => {
     if (!date) return contribLoaded ? "UNAVAILABLE" : "LOADING";
@@ -506,7 +481,7 @@ function HeistTheme({ accent, showGithub }) {
 
           <div className="h-vlabel">PORTFOLIO · {isDark ? "MIDNIGHT" : "DAYLIGHT"} EDITION</div>
           <div className="h-eyebrow">
-            FILE 0 · INTRODUCTION
+            Software &amp; ML Engineer
             <span className="h-arcana"><b>Arcana 0</b> a software journey</span>
           </div>
           <div className="h-hero-grid">
@@ -516,11 +491,15 @@ function HeistTheme({ accent, showGithub }) {
                 <div className="h-name-echo" aria-hidden="true">Seydi<br />Cheikh WADE.</div>
                 <h1 className="h-name">Seydi<br /><span className="c">Cheikh</span> <em>WADE.</em></h1>
               </div>
+              <div className="h-sub">
+                <p className="h-headline">{ME.headline}</p>
+                <p className="h-blurb">{ME.blurb}</p>
+                <ul className="h-facts">
+                  {ME.facts.map((fact) => <li key={fact}>{fact}</li>)}
+                </ul>
+              </div>
             </div>
-            <PortraitFrame src="portrait.png" />
-            <div className="h-sub">
-              <p className="h-blurb">{ME.blurb}</p>
-            </div>
+            <PortraitFrame src="portrait.webp" />
             <ul className="h-status">
               {ME.statusLines.map((line, index) => <StatusLine key={`${line.text || line}-${index}`} line={line} />)}
             </ul>
@@ -528,20 +507,24 @@ function HeistTheme({ accent, showGithub }) {
         </section>
 
         <Reveal as="section" id="projects" data-nav-section="projects" className="h-section">
-          <SectionHeader num="01" title="Featured Projects" meta={`/ ${FEATURED_PROJECTS.length} ENTRIES · 2025–2026`} />
+          <SectionHeader num="01" title="Featured Projects" meta={`/ ${FEATURED_PROJECTS.length} ENTRIES · 2026`} />
           <div className="h-featured-list">
             {FEATURED_PROJECTS.map((project, index) => (
               <Reveal key={project.id} className="h-card h-featured-card" delay={index * 80}>
                 <div className="h-card-sheen" />
                 <div className="h-card-top">
-                  <div className="h-award"><span>{project.award}</span></div>
+                  <div className="h-award"><span>{project.award || project.label}</span></div>
                   <div className="h-hackathon">{project.hackathon} · {project.role}</div>
                 </div>
                 <div className="h-featured-body">
                   <div>
-                    <div className="h-shot-frame">
-                      <img src={project.image} alt={`${project.name} product screenshot`} loading="lazy" decoding="async" />
-                    </div>
+                    {project.flow ? (
+                      <div className="h-flow-frame"><Flow steps={project.flow} label={project.flowLabel} /></div>
+                    ) : (
+                      <div className="h-shot-frame">
+                        <img src={project.image} alt={`${project.name} product screenshot`} loading="lazy" decoding="async" />
+                      </div>
+                    )}
                   </div>
                   <div className="h-featured-copy">
                     <h3>{project.name}</h3>
@@ -549,7 +532,7 @@ function HeistTheme({ accent, showGithub }) {
                     <p className="h-narrative">{project.description}</p>
                     <StackTags items={project.stack} />
                     <div className="h-card-links">
-                      <LinkButton href={project.liveUrl} primary>Live Site ↗</LinkButton>
+                      {project.liveUrl && <LinkButton href={project.liveUrl} primary>Live Site ↗</LinkButton>}
                       <LinkButton href={project.devpostUrl}>Devpost ↗</LinkButton>
                       <LinkButton href={project.repoUrl}>GitHub ↗</LinkButton>
                     </div>
@@ -563,6 +546,17 @@ function HeistTheme({ accent, showGithub }) {
         <Reveal as="section" id="experience" data-nav-section="experience" className="h-section">
           <SectionHeader num="02" title="Experience" meta="/ CO-OPS" />
           <div className="h-experience-list">
+            <Reveal className="h-card h-work-card nrc">
+              <div className="h-current-badge"><i />{nrc.badge}</div>
+              <div className="h-work-head">
+                <h3 className="h-work-role">{nrc.role}</h3>
+                <div className="h-work-org">{nrc.org} · {nrc.context}</div>
+                <div className="h-work-meta"><span>{nrc.period}</span><span>{nrc.where}</span></div>
+              </div>
+              <p className="h-narrative">{nrc.description}</p>
+              <StackTags items={nrc.stack} />
+            </Reveal>
+
             <Reveal className="h-card h-work-card statcan">
               {statcan.current && <div className="h-current-badge"><i />Current</div>}
               <div className="h-work-head">
@@ -581,6 +575,24 @@ function HeistTheme({ accent, showGithub }) {
                   <StackTags items={statcan.stack} />
                 </div>
               </div>
+              <h4 className="h-steps-title">How I work through a data program</h4>
+              <ol className="h-steps">
+                {statcan.steps.map((step, index) => (
+                  <li key={step.title}>
+                    <span className="h-step-num" aria-hidden="true">{index + 1}</span>
+                    <strong>{step.title}</strong>
+                    <p>{step.text}</p>
+                  </li>
+                ))}
+              </ol>
+              <div className="h-highlights">
+                {statcan.highlights.map((item) => (
+                  <div key={item.title}>
+                    <h4>{item.title}</h4>
+                    <p className="h-narrative">{item.text}</p>
+                  </div>
+                ))}
+              </div>
             </Reveal>
 
             <Reveal className="h-card h-work-card jasmine" delay={80}>
@@ -596,15 +608,12 @@ function HeistTheme({ accent, showGithub }) {
                 </div>
               </div>
               <div className="h-work-body">
-                <div className="h-jasmine-frame">
-                  <JasmineDiagram labels={jasmine.diagramLabels} />
+                <div className="h-flow-frame">
+                  <Flow steps={jasmine.flow} label={jasmine.flowLabel} />
                 </div>
                 <div>
                   <p className="h-narrative">{jasmine.description}</p>
                   <StackTags items={jasmine.stack} />
-                  <div className="h-card-links">
-                    <LinkButton href={jasmine.repoUrl}>View Source ↗</LinkButton>
-                  </div>
                 </div>
               </div>
             </Reveal>
@@ -657,7 +666,9 @@ function HeistTheme({ accent, showGithub }) {
             {SKILLS.map((skill, index) => (
               <Reveal key={skill.group} className="h-card h-skill-card" delay={index * 80}>
                 <div className="h-skill-grp">// {skill.group}</div>
-                {skill.items.map((item) => <span key={item} className="h-skill-chip">{item}</span>)}
+                {skill.items.map((item) => skill.url
+                  ? <a key={item} className="h-skill-chip" href={skill.url} target="_blank" rel="noreferrer">{item}</a>
+                  : <span key={item} className="h-skill-chip">{item}</span>)}
               </Reveal>
             ))}
           </div>

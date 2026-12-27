@@ -1,11 +1,13 @@
-// portfolio-data.js - content layer for Seydi's portfolio (November 2026).
+// portfolio-data.js - content layer for Seydi's portfolio (December 2026).
 
 const ME = {
   name: "Seydi Cheikh Wade",
   short: "Cheikh",
   role: "Software Engineering (Co-op) · Carleton · Graduating May 2028",
+  headline: "I want to work on problems whose results matter beyond the team that builds them.",
   blurb:
-    "I build reliable data and AI systems, from statistical production for Canada's nationwide Uniform Crime Reporting Survey to an ML system supporting Senegalese Customs and award-winning RAG tools.",
+    "So far: national crime statistics, customs risk prediction in Senegal, and a crisis center's website in Alabama. Next: flood risk to Canadian railways at the National Research Council.",
+  facts: ["Software Engineering at Carleton", "Graduating May 2028", "GPA 3.6", "Open to Summer 2027 co-ops"],
   location: "Ottawa, ON",
   email: "seydicheikhwade@gmail.com",
   universityEmail: "seydiwade@cmail.carleton.ca",
@@ -14,13 +16,13 @@ const ME = {
   github: "https://github.com/cheikhwade07",
   linkedin: "https://www.linkedin.com/in/seydi-c",
   resumeUrl: "SeydiCheikhWade_resume.pdf",
-  resumePreview: "Resume-2026-11.jpg",
+  resumePreview: "Resume-2026-12.jpg",
   statusLines: [
+    { text: "AI/ML Research (Co-op, Jan 2027)", org: "NRC" },
     { text: "Statistical Developer (Co-op)", org: "Statistics Canada" },
     { text: "Junior Data Scientist (Co-op)", org: "Jasmine Conseil" },
     { text: "Software Engineer (Volunteer)", org: "Develop for Good" },
     { text: "3x Hackathon Winner", org: null },
-    { text: "B.Eng. Software Engineering (Co-op)", org: "Carleton University" },
   ],
 };
 
@@ -28,9 +30,9 @@ const FEATURED_PROJECTS = [
   {
     id: "chizu",
     name: "ChizuCode",
-    tagline: "Source-grounded RAG for understanding unfamiliar GitHub repositories.",
+    tagline: "Ask questions about an unfamiliar GitHub repo and get answers with sources.",
     description:
-      "Won MLH Best Use of Gemini API at ConHacks 2026 with a two-phase LLM pipeline that chunks repositories, generates Gemini summaries and Voyage AI embeddings, and clusters code into domains. Hybrid RAG retrieval combines semantic and code embeddings in pgvector, merges them with reciprocal rank fusion, and rejects irrelevant matches before answering with sources.",
+      "Won MLH Best Use of Gemini API at ConHacks 2026. ChizuCode turns a repository into an interactive map and answers questions while citing the source files. It splits the code into chunks, summarizes and embeds them, and clusters the files into domains. Each question searches Gemini summary embeddings and Voyage AI code embeddings in pgvector, then merges the results with reciprocal rank fusion.",
     stack: ["Next.js", "FastAPI", "PostgreSQL", "pgvector", "Gemini API", "Voyage AI"],
     award: "MLH · Best Use of Gemini API",
     hackathon: "ConHacks 2026",
@@ -39,6 +41,27 @@ const FEATURED_PROJECTS = [
     liveUrl: "https://chizu-code.vercel.app/",
     repoUrl: "https://github.com/cheikhwade07/ChizuCode",
     devpostUrl: "https://devpost.com/software/chizucode",
+  },
+  {
+    id: "fallback",
+    name: "Fallback",
+    tagline: "A fall detector that raises the alarm on the device, with no network needed.",
+    description:
+      "Detects when a worker is down using YOLOv8 pose estimation on a QNX/Raspberry Pi 5 node, then sends responders a map, a route and a short AI briefing. The first rule, based on bounding boxes, caught zero real falls, so it was replaced with thresholds from self-labelled frames. Kneeling could still look like a fall for up to 3.4 seconds, so the alarm waits 5 seconds before confirming.",
+    stack: ["Python", "YOLOv8", "QNX", "FastAPI", "SSE", "Next.js", "Gemini"],
+    label: "Edge computer vision",
+    hackathon: "cuHacking 7 · 2026",
+    role: "Team of 3",
+    flowLabel: "How Fallback confirms a fall",
+    flow: [
+      { title: "Watch", text: "Pose estimation tracks 17 body points on the device" },
+      { title: "Down", text: "Body position crosses the measured thresholds" },
+      { title: "Confirm", text: "Still down after 5 seconds" },
+      { title: "Alarm", text: "Fires on the device and stays on until a person clears it" },
+      { title: "Respond", text: "Dashboard shows the location, route and briefing" },
+    ],
+    repoUrl: "https://github.com/cheikhwade07/Fallback",
+    devpostUrl: "https://devpost.com/software/fallback-yoefrm",
   },
   {
     id: "soki",
@@ -59,22 +82,56 @@ const FEATURED_PROJECTS = [
 
 const EXPERIENCE = [
   {
+    id: "nrc",
+    role: "AI/ML Research (Co-op)",
+    org: "National Research Council Canada",
+    context: "Federal Government",
+    period: "Jan – Apr 2027",
+    where: "Ottawa, ON",
+    badge: "Starting January 2027",
+    current: false,
+    description:
+      "Joining NRC's Railwater project, which applies AI and machine learning to predict flood-related risks to Canadian railway infrastructure. The work covers developing and evaluating models of extreme river flows from precipitation, snow, temperature and streamflow data.",
+    bullets: [
+      "Joining NRC's Railwater project, applying AI and machine learning to predict flood-related risks to Canadian railway infrastructure.",
+    ],
+    stack: ["Machine Learning", "Hydrometric Data", "Satellite Imagery"],
+    repoUrl: null,
+  },
+  {
     id: "statcan",
     role: "Statistical Developer (Co-op)",
     org: "Statistics Canada",
     logo: "StatCan.png",
     context: "Federal Government",
-    period: "May 2026 – Present",
+    period: "May – Dec 2026",
     where: "Ottawa, ON",
-    current: true,
+    current: false,
     description:
-      "Built and validated 50+ analytical programs in R using a self-developed five-stage method, supporting Statistics Canada's nationwide Uniform Crime Reporting Survey. Built automated output-conformance validation that compares files, rows, columns, keys, and values against reference outputs, with guards that stop execution on column-type or join-key failures. Proposed a GitLab-based code-management strategy that secured Centre-level approval and now support its implementation across the division.",
-    bullets: [
-      "Built and validated 50+ analytical programs in R using a self-developed five-stage method, supporting Statistics Canada's nationwide Uniform Crime Reporting Survey.",
-      "Built automated output-conformance validation comparing files, rows, columns, keys, and values against reference outputs, with guards that stop execution on column-type or join-key failures.",
-      "Proposed and presented a GitLab-based code-management strategy to the Unit Head, replacing fragmented local and shared-folder workflows; secured Centre-level approval and now support implementation across the division.",
+      "I take over data programs I've never seen, work out what they do, and rebuild them in R so that every output can be checked. 50+ programs so far, supporting Canada's justice statistics, including one script that replaces 14 in a crime survey covering 190+ police services.",
+    steps: [
+      { title: "Understand", text: "Read the original code and separate the business rules from the technical details." },
+      { title: "Plan", text: "Write down how each rule will carry over, and have the plan reviewed before writing code." },
+      { title: "Build", text: "Write the pipeline in R, with guards that stop it on wrong column types or duplicate join keys." },
+      { title: "Verify", text: "Confirm both programs read the same data, then compare files, rows, columns, keys and values." },
+      { title: "Document", text: "Record the logic, the evidence and the known risks for the next person." },
     ],
-    stack: ["R", "Data Validation", "GitLab", "Version Control"],
+    highlights: [
+      {
+        title: "Evaluating an AI system",
+        text: "Used the same approach to test an AI workflow system that converts statistical code to R. The most serious problems were silent logic errors that only showed up when I compared outputs. I wrote the findings report and presented it to the project leads and the system's team.",
+      },
+      {
+        title: "Leading the move to GitLab",
+        text: "Code was spread across local and shared folders, so it was hard to tell which copy was current. I proposed GitLab, won Centre-level approval and led the rollout. I ran training sessions, wrote a setup guide, and made a video series that takes colleagues from first setup to resolving merge conflicts, so teams across the division can get started on their own.",
+      },
+    ],
+    bullets: [
+      "Built 50+ R programs supporting Canada's justice statistics, using a five-stage method I developed: understand, plan, build, verify, document.",
+      "Evaluated an AI workflow system that converts statistical code to R, exposing silent logic errors by comparing outputs.",
+      "Proposed GitLab for the division's code, won Centre-level approval and led the rollout with training sessions, a setup guide and a video series.",
+    ],
+    stack: ["R", "SAS", "tidyverse", "SQL", "GitLab", "Data Validation"],
     repoUrl: null,
   },
   {
@@ -87,24 +144,22 @@ const EXPERIENCE = [
     where: "Laval, QC",
     current: false,
     description:
-      "Built an ML prediction system for Senegalese Customs to automate control circuit assignment across 10,000+ import declarations tied to 40% of national budget operations. Benchmarked 5+ classifiers, selected MLPClassifier+PCA at ROC-AUC 0.99 and F1-score 0.86, and deployed the model through FastAPI on a DigitalOcean Linux VM behind a MuleSoft Anypoint proxy.",
+      "Built a prototype that predicts the inspection lane (green, orange or red) for import declarations to Senegalese Customs, which collects nearly 40% of national budget revenue. Compared seven classifiers, with and without PCA, on about 10,000 declarations. Selected a neural network with PCA: macro F1 of 0.86, against 0.29 for always predicting the most common lane, and ROC-AUC of 0.99. Deployed it as a FastAPI service on a DigitalOcean VM behind a MuleSoft proxy.",
     bullets: [
-      "Built an ML prediction system for Senegalese Customs to automate control circuit assignment across 10,000+ import declarations tied to 40% of national budget operations.",
-      "Benchmarked 5+ classifiers; selected MLPClassifier+PCA at ROC-AUC 0.99 and F1-score 0.86 on imbalanced data, then serialized it with Joblib.",
-      "Deployed the model as a FastAPI REST API on a DigitalOcean Linux VM with Pydantic validation, Swagger docs, firewalld rules, and a MuleSoft Anypoint proxy.",
+      "Built a prototype that predicts the inspection lane for import declarations to Senegalese Customs, which collects nearly 40% of national budget revenue.",
+      "Compared seven classifiers, with and without PCA, on about 10,000 declarations; selected a neural network with PCA at macro F1 0.86 (0.29 for the majority-class baseline) and ROC-AUC 0.99.",
+      "Deployed it as a FastAPI service on a DigitalOcean VM behind a MuleSoft proxy.",
     ],
     stack: ["Python", "scikit-learn", "FastAPI", "Pydantic", "DigitalOcean", "MuleSoft"],
-    hasDiagram: true,
-    diagramLabels: {
-      source: "Système GAINDE",
-      sourceData: "Déclaration de\nmarchandise\n(format JSON)",
-      proxy: "Anypoint\n(Proxy API)",
-      receivedData: "Déclaration de\nmarchandise\n(format JSON)",
-      api: "API\n(VM DigitalOcean)",
-      model: "Modèle de\nmachine learning",
-      output: "Prédiction de risque\n(format JSON)",
-    },
-    repoUrl: "https://github.com/cheikhwade07/customs-risk-api-dashboard",
+    flowLabel: "How the customs prediction service works",
+    flow: [
+      { title: "GAINDE", text: "Customs system sends an import declaration" },
+      { title: "MuleSoft proxy", text: "Controls access and monitors calls" },
+      { title: "FastAPI", text: "Validates the declaration on a DigitalOcean VM" },
+      { title: "Neural network + PCA", text: "Scores the declaration" },
+      { title: "Result", text: "Green, orange or red lane" },
+    ],
+    repoUrl: null,
   },
 ];
 
@@ -133,20 +188,18 @@ const SKILLS = [
   { group: "LLM & RAG", items: ["Gemini API", "RAG", "Hybrid Retrieval", "pgvector", "Embeddings", "Reciprocal Rank Fusion", "Voyage AI"] },
   { group: "ML / Data Science", items: ["PyTorch", "Deep Learning", "YOLOv8", "Computer Vision", "scikit-learn", "pandas", "NumPy", "PCA", "Feature Engineering", "ROC-AUC / F1"] },
   { group: "Application Stack", items: ["FastAPI", "REST APIs", "SSE", "Pydantic", "Joblib", "React", "Next.js", "NextAuth", "JDBC", "PostgreSQL"] },
-  { group: "Developer Tools", items: ["Git", "GitHub", "Bitbucket", "Docker", "Linux CLI", "bash", "Jira", "Confluence"] },
+  { group: "Developer Tools", items: ["Git", "GitHub", "GitLab", "Bitbucket", "Docker", "Linux CLI", "bash", "Jira", "Confluence"] },
   { group: "Cloud & Infrastructure", items: ["DigitalOcean", "MuleSoft Anypoint"] },
+  {
+    group: "Certification",
+    items: ["Retrieval Augmented Generation · DeepLearning.AI ↗"],
+    url: "https://www.deeplearning.ai/certificates/5aaff040-0158-4e45-9761-0136a8d8180a",
+  },
 ];
 
 let CONTRIB = Array.from({ length: 52 }, () => Array.from({ length: 7 }, () => 0));
 
 const OTHER_PROJECTS = [
-  {
-    id: "fallback",
-    name: "Fallback",
-    tagline: "Edge man-down detector using YOLOv8 pose estimation on QNX/Raspberry Pi 5, so alarms need no network, with a FastAPI/SSE cloud layer sending A* routes and grounded Gemini briefings to a Next.js dashboard.",
-    stack: ["Python", "YOLOv8", "QNX", "FastAPI", "Next.js", "SSE", "Gemini"],
-    repoUrl: "https://github.com/cheikhwade07/Fallback",
-  },
   {
     id: "northflow",
     name: "NorthFlow",
