@@ -34,7 +34,7 @@ const publicAssets = [
   'Resume.jpg',
   'Resume-2028.jpg',
   'Resume-2026-11.jpg',
-  'Resume-2026-12.jpg',
+  'Resume-2026-12-27.jpg',
   'SeydiCheikhWade_resume.pdf',
   'Soki.png',
   'StatCan.png',

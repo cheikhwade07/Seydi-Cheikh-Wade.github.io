@@ -16,7 +16,7 @@ const ME = {
   github: "https://github.com/cheikhwade07",
   linkedin: "https://www.linkedin.com/in/seydi-c",
   resumeUrl: "SeydiCheikhWade_resume.pdf",
-  resumePreview: "Resume-2026-12.jpg",
+  resumePreview: "Resume-2026-12-27.jpg",
   statusLines: [
     { text: "AI/ML Research (Co-op, Jan 2027)", org: "NRC" },
     { text: "Statistical Developer (Co-op)", org: "Statistics Canada" },
@@ -108,7 +108,7 @@ const EXPERIENCE = [
     where: "Ottawa, ON",
     current: false,
     description:
-      "I take over data programs I've never seen, work out what they do, and rebuild them in R so that every output can be checked. 50+ programs so far, supporting Canada's justice statistics, including one script that replaces 14 in a crime survey covering 190+ police services.",
+      "I take over data programs I've never seen, work out what they do, and rebuild them in R so that every output can be checked. 100+ programs so far, supporting Canada's justice statistics, including one script that replaces 14 in a crime survey covering 190+ police services.",
     steps: [
       { title: "Understand", text: "Read the original code and separate the business rules from the technical details." },
       { title: "Plan", text: "Write down how each rule will carry over, and have the plan reviewed before writing code." },
@@ -127,7 +127,7 @@ const EXPERIENCE = [
       },
     ],
     bullets: [
-      "Built 50+ R programs supporting Canada's justice statistics, using a five-stage method I developed: understand, plan, build, verify, document.",
+      "Built 100+ R programs supporting Canada's justice statistics, using a five-stage method I developed: understand, plan, build, verify, document.",
       "Evaluated an AI workflow system that converts statistical code to R, exposing silent logic errors by comparing outputs.",
       "Proposed GitLab for the division's code, won Centre-level approval and led the rollout with training sessions, a setup guide and a video series.",
     ],
