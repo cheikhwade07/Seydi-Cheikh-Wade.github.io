@@ -1,5 +1,7 @@
 import React from 'react';
 import './portfolio-heist.css';
+import { mount as mountStars } from './constellation.js';
+import { createIndex, createPassages } from './ask-search.js';
 
 const {
   ME,
@@ -18,64 +20,17 @@ const {
 
 const {
   useEffect: useEffectH,
-  useMemo: useMemoH,
   useRef: useRefH,
   useState: useStateH,
 } = React;
 
-function useScrollReveal(ref, options = {}) {
-  const { threshold = 0.1, rootMargin = "0px 0px -60px 0px" } = options;
-  const [isVisible, setIsVisible] = useStateH(false);
-
-  useEffectH(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.unobserve(el);
-        }
-      },
-      { threshold, rootMargin }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [ref, threshold, rootMargin]);
-
-  return isVisible;
-}
-
-const Reveal = React.forwardRef(function Reveal({ as: Tag = "div", className = "", delay = 0, style, children, ...props }, forwardedRef) {
-  const ref = useRefH(null);
-  const visible = useScrollReveal(ref);
-  const setRef = (node) => {
-    ref.current = node;
-    if (typeof forwardedRef === "function") {
-      forwardedRef(node);
-    } else if (forwardedRef) {
-      forwardedRef.current = node;
-    }
-  };
-  return (
-    <Tag
-      ref={setRef}
-      className={`${className} reveal ${visible ? "visible" : ""}`.trim()}
-      style={{ ...style, transitionDelay: `${delay}ms` }}
-      {...props}
-    >
-      {children}
-    </Tag>
-  );
-});
-
 function SectionHeader({ num, title, meta }) {
   return (
-    <Reveal className="h-sec">
+    <div className="h-sec">
       <span className="h-sec-num">{num}</span>
       <h2 className="h-sec-title">{title}</h2>
       <span className="h-sec-meta">{meta}</span>
-    </Reveal>
+    </div>
   );
 }
 
@@ -109,69 +64,14 @@ function GitHubIcon() {
   );
 }
 
-function CelestialOrb({ mode, accent }) {
-  const isDark = mode === "dark";
-  const id = isDark ? "moon-orb" : "sun-orb";
-  return (
-    <svg
-      className="h-orb"
-      viewBox="0 0 220 220"
-      role="img"
-      aria-label={isDark ? "Moon" : "Sun"}
-      style={{ color: accent }}
-    >
-      <defs>
-        <radialGradient id={`${id}-fill`} cx={isDark ? "36%" : "42%"} cy={isDark ? "34%" : "38%"} r="68%">
-          {isDark ? (
-            <>
-              <stop offset="0%" stopColor="#F4FBFF" />
-              <stop offset="42%" stopColor="#D7EBFF" />
-              <stop offset="72%" stopColor={accent} />
-              <stop offset="100%" stopColor={`${accent}00`} />
-            </>
-          ) : (
-            <>
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="36%" stopColor="#FFFDF4" />
-              <stop offset="62%" stopColor="#FFEDB6" />
-              <stop offset="100%" stopColor="rgba(255,237,182,0)" />
-            </>
-          )}
-        </radialGradient>
-        <filter id={`${id}-glow`} x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation={isDark ? "12" : "15"} result="blur" />
-          <feColorMatrix
-            in="blur"
-            type="matrix"
-            values={isDark
-              ? "0 0 0 0 0.13 0 0 0 0 0.83 0 0 0 0 0.93 0 0 0 .62 0"
-              : "0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .70 0 0 0 .62 0"}
-            result="glow"
-          />
-          <feMerge>
-            <feMergeNode in="glow" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-      <circle cx="110" cy="110" r="78" fill={`url(#${id}-fill)`} filter={`url(#${id}-glow)`} />
-      {isDark && (
-        <>
-          <circle cx="84" cy="78" r="8" fill="rgba(10,26,51,.18)" />
-          <circle cx="129" cy="112" r="12" fill="rgba(10,26,51,.14)" />
-          <circle cx="102" cy="142" r="6" fill="rgba(10,26,51,.15)" />
-        </>
-      )}
-    </svg>
-  );
-}
-
-function PortraitFrame({ src }) {
+function PortraitFrame({ isDark }) {
   return (
     <div className="h-portrait-wrap">
       <div className="h-portrait">
         <div className="h-portrait-img">
-          <img src={src} alt="Seydi Cheikh Wade" loading="eager" fetchpriority="high" decoding="async" />
+          {/* same photo, with a backdrop matched to each mode; both stay loaded so switching never flashes */}
+          <img src="portrait-studio.webp" alt={isDark ? 'Seydi Cheikh Wade' : ''} hidden={!isDark} decoding="async" />
+          <img src="portrait-studio-day.webp" alt={isDark ? '' : 'Seydi Cheikh Wade'} hidden={isDark} decoding="async" />
         </div>
       </div>
     </div>
@@ -208,9 +108,87 @@ function Flow({ steps, label }) {
   );
 }
 
+// How ChizuCode works, on one idea: a repo is prepared once, then each question searches it.
+const CHIZU_ROWS = [
+  { id: 'add', title: 'When you add a repo', steps: [['GitHub repo', 'You paste a link'], ['Split', 'Into functions'], ['Summarize', 'Each piece, with AI']] },
+  { id: 'ask', title: 'When you ask a question', steps: [['Your question', 'In plain words'], ['Search', 'By meaning and by code'], ['Answer', 'With links to the files']] },
+];
+
+function ChizuDiagram() {
+  const row = ({ id, title, steps }) => (
+    <div className={`h-chizu-row ${id}`}>
+      <p>{title}</p>
+      <ol>{steps.map(([name, text]) => <li key={name}><strong>{name}</strong><span>{text}</span></li>)}</ol>
+    </div>
+  );
+  return (
+    <figure className="h-chizu" aria-label="How ChizuCode works">
+      {row(CHIZU_ROWS[0])}
+      <div className="h-chizu-db"><strong>Searchable map of the code</strong><span>Postgres + pgvector</span></div>
+      {row(CHIZU_ROWS[1])}
+    </figure>
+  );
+}
+
+// A pose skeleton going from standing to alarm.
+const POSES = [
+  { x: 95, label: 'Standing', p: [[0,-88],[0,-66],[-20,-60],[20,-60],[-26,-32],[26,-32],[-28,-6],[28,-6],[-12,-10],[12,-10],[-14,34],[14,34],[-15,78],[15,78]] },
+  { x: 290, label: 'Falling', p: [[-52,-46],[-36,-30],[-46,-14],[-22,-42],[-66,8],[-2,-62],[-74,34],[20,-72],[2,8],[20,-10],[30,40],[52,20],[24,78],[66,66]] },
+  { x: 510, label: 'Down 5 s: alarm', alarm: true, p: [[-94,56],[-72,58],[-66,42],[-64,72],[-38,34],[-36,78],[-14,40],[-8,78],[-8,50],[-6,68],[36,46],[38,72],[80,56],[82,76]] },
+];
+const BONES = [[0,1],[1,2],[1,3],[2,4],[3,5],[4,6],[5,7],[2,8],[3,9],[8,9],[8,10],[9,11],[10,12],[11,13]];
+
+function FallDrawing() {
+  return (
+    <figure className="h-fall">
+      <svg viewBox="0 60 640 256" role="img" aria-label="Pose skeleton standing, falling, then lying down until the alarm fires">
+        <line x1="24" x2="616" y1="262" y2="262" className="floor" />
+        {POSES.map(({ x, label, alarm, p }) => (
+          <g key={label} transform={`translate(${x} 176)`} className={alarm ? 'alarm' : undefined}>
+            {BONES.map(([a, b]) => <line key={`${a}-${b}`} x1={p[a][0]} y1={p[a][1]} x2={p[b][0]} y2={p[b][1]} />)}
+            {p.map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r={i === 0 ? 13 : 5} />)}
+            <text y="124" textAnchor="middle">{label}</text>
+          </g>
+        ))}
+      </svg>
+      <figcaption>The alarm stays on until a person clears it.</figcaption>
+    </figure>
+  );
+}
+
+const ASK_EXAMPLES = ['Tell me about yourself', 'What are you doing next?', 'How do you test AI systems?', 'Have you led anything?', 'What have you won?'];
+let askIndex;
+const askSearch = (query) => (askIndex ??= createIndex(createPassages(window)))(query);
+
+function AskMyWork() {
+  const [query, setQuery] = useStateH(ASK_EXAMPLES[0]);
+  const [hits, setHits] = useStateH(() => askSearch(ASK_EXAMPLES[0]));
+  const ask = (text) => { setQuery(text); setHits(askSearch(text)); };
+  const [top, ...rest] = hits;
+  return (
+    <div className="h-card h-ask">
+      <form role="search" onSubmit={(event) => { event.preventDefault(); ask(query); }}>
+        <input type="search" value={query} onChange={(event) => ask(event.target.value)} onFocus={(event) => event.target.select()} aria-label="Ask about me or my work" placeholder="Ask about me or my work" autoComplete="off" maxLength={200} />
+      </form>
+      <div className="h-ask-tries">
+        {ASK_EXAMPLES.map((text) => <button key={text} type="button" aria-pressed={text === query} onClick={() => ask(text)}>{text}</button>)}
+      </div>
+      <div className="h-ask-answer" aria-live="polite">
+        {top ? (
+          <>
+            <p>{top.answer}</p>
+            <div className="h-ask-from"><a href={`#${top.id}`}>From: {top.label}</a>{rest.map((hit) => <a key={hit.label} href={`#${hit.id}`}>{hit.label}</a>)}</div>
+          </>
+        ) : <p>{query.trim() ? <>Nothing on this page answers that. Try <a href={`mailto:${ME.email}`}>emailing me</a>.</> : 'Type a question, or pick one above.'}</p>}
+      </div>
+      <p className="h-ask-note">Finds the best match in my own words on this page. It uses the same merge step as ChizuCode and runs in your browser, with no AI writing the answer.</p>
+    </div>
+  );
+}
+
 function OtherProjectCard({ project, delay = 0 }) {
   return (
-    <Reveal className="h-card h-mini-card" delay={delay}>
+    <div id={project.id} className="h-card h-mini-card">
       <h3>{project.name}</h3>
       <p>{project.tagline}</p>
       {project.stack ? (
@@ -222,7 +200,7 @@ function OtherProjectCard({ project, delay = 0 }) {
         </div>
       )}
       <a className="h-mini-link" href={project.repoUrl} target="_blank" rel="noreferrer">View ↗</a>
-    </Reveal>
+    </div>
   );
 }
 
@@ -237,11 +215,10 @@ function ExperienceLogo({ src, alt, variant = "small" }) {
 function HeistTheme({ accent, showGithub }) {
   const [mode, setMode] = useStateH(() => {
     if (typeof window === 'undefined') return 'dark';
-    const saved = window.localStorage.getItem('midnight-mode');
-    if (saved === 'dark' || saved === 'light') return saved;
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    // midnight unless the visitor picked daylight; the old 'midnight-mode' key also held automatic choices
+    return window.localStorage.getItem('portfolio-mode') === 'light' ? 'light' : 'dark';
   });
-  useEffectH(() => { window.localStorage.setItem('midnight-mode', mode); }, [mode]);
+  useEffectH(() => { window.localStorage.setItem('portfolio-mode', mode); }, [mode]);
 
   const [contribData, setContribData] = useStateH(() => window.CONTRIB || CONTRIB || []);
   const [contribTotal, setContribTotal] = useStateH(() => window._contribTotal ?? null);
@@ -324,31 +301,14 @@ function HeistTheme({ accent, showGithub }) {
 
   const isDark = mode === 'dark';
 
-  const particles = useMemoH(() => {
-    if (isDark) {
-      return Array.from({ length: 30 }, () => ({
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        size: 0.8 + Math.random() * 2.2,
-        delay: -Math.random() * 6,
-        dur: 3 + Math.random() * 5,
-        op: 0.35 + Math.random() * 0.55,
-      }));
-    }
-    return Array.from({ length: 25 }, () => ({
-      x: Math.random() * 100,
-      size: 2 + Math.random() * 8,
-      delay: -Math.random() * 26,
-      dur: 18 + Math.random() * 22,
-      drift: (Math.random() - 0.5) * 80,
-      op: 0.15 + Math.random() * 0.35,
-    }));
-  }, [isDark]);
+  const starsRef = useRefH(null);
+  useEffectH(() => mountStars(starsRef.current), []);
 
   const navLinks = [
     { id: "projects", label: "Projects" },
     { id: "experience", label: "Experience" },
     { id: "volunteering", label: "Volunteering" },
+    { id: "ask", label: "Ask Me" },
     { id: "skills", label: "Skills" },
     { id: "resume", label: "Resume" },
     { id: "contact", label: "Contact" },
@@ -375,23 +335,7 @@ function HeistTheme({ accent, showGithub }) {
       {!isDark && <div className="h-hero-bg" aria-hidden="true" />}
       {!isDark && <div className="h-godray" aria-hidden="true" />}
       {!isDark && <div className="h-caustic" aria-hidden="true" />}
-      <div className="h-particles" aria-hidden="true">
-        {particles.map((p, i) => (
-          <span
-            key={i}
-            style={{
-              left: `${p.x}%`,
-              ...(isDark ? { top: `${p.y}%` } : {}),
-              width: `${p.size}px`,
-              height: `${p.size}px`,
-              "--delay": `${p.delay}s`,
-              "--dur": `${p.dur}s`,
-              "--drift": `${p.drift || 0}px`,
-              "--op": p.op,
-            }}
-          />
-        ))}
-      </div>
+      <canvas ref={starsRef} className="h-stars" aria-hidden="true" />
 
       <button
         className="h-hamburger"
@@ -476,9 +420,7 @@ function HeistTheme({ accent, showGithub }) {
           </div>
         </div>
 
-        <section className="h-hero">
-          <CelestialOrb mode={isDark ? "dark" : "light"} accent={accent} />
-
+        <section id="home" className="h-hero">
           <div className="h-vlabel">PORTFOLIO · {isDark ? "MIDNIGHT" : "DAYLIGHT"} EDITION</div>
           <div className="h-eyebrow">
             Software &amp; ML Engineer
@@ -499,18 +441,18 @@ function HeistTheme({ accent, showGithub }) {
                 </ul>
               </div>
             </div>
-            <PortraitFrame src="portrait.webp" />
+            <PortraitFrame isDark={isDark} />
             <ul className="h-status">
               {ME.statusLines.map((line, index) => <StatusLine key={`${line.text || line}-${index}`} line={line} />)}
             </ul>
           </div>
         </section>
 
-        <Reveal as="section" id="projects" data-nav-section="projects" className="h-section">
+        <section id="projects" data-nav-section="projects" className="h-section">
           <SectionHeader num="01" title="Featured Projects" meta={`/ ${FEATURED_PROJECTS.length} ENTRIES · 2026`} />
           <div className="h-featured-list">
             {FEATURED_PROJECTS.map((project, index) => (
-              <Reveal key={project.id} className="h-card h-featured-card" delay={index * 80}>
+              <div key={project.id} id={project.id} className="h-card h-featured-card">
                 <div className="h-card-sheen" />
                 <div className="h-card-top">
                   <div className="h-award"><span>{project.award || project.label}</span></div>
@@ -518,9 +460,7 @@ function HeistTheme({ accent, showGithub }) {
                 </div>
                 <div className="h-featured-body">
                   <div>
-                    {project.flow ? (
-                      <div className="h-flow-frame"><Flow steps={project.flow} label={project.flowLabel} /></div>
-                    ) : (
+                    {project.id === 'fallback' ? <FallDrawing /> : (
                       <div className="h-shot-frame">
                         <img src={project.image} alt={`${project.name} product screenshot`} loading="lazy" decoding="async" />
                       </div>
@@ -538,15 +478,16 @@ function HeistTheme({ accent, showGithub }) {
                     </div>
                   </div>
                 </div>
-              </Reveal>
+                {project.id === 'chizu' && <ChizuDiagram />}
+              </div>
             ))}
           </div>
-        </Reveal>
+        </section>
 
-        <Reveal as="section" id="experience" data-nav-section="experience" className="h-section">
+        <section id="experience" data-nav-section="experience" className="h-section">
           <SectionHeader num="02" title="Experience" meta="/ CO-OPS" />
           <div className="h-experience-list">
-            <Reveal className="h-card h-work-card nrc">
+            <div id="nrc" className="h-card h-work-card nrc">
               <div className="h-current-badge"><i />{nrc.badge}</div>
               <div className="h-work-head">
                 <h3 className="h-work-role">{nrc.role}</h3>
@@ -555,9 +496,9 @@ function HeistTheme({ accent, showGithub }) {
               </div>
               <p className="h-narrative">{nrc.description}</p>
               <StackTags items={nrc.stack} />
-            </Reveal>
+            </div>
 
-            <Reveal className="h-card h-work-card statcan">
+            <div id="statcan" className="h-card h-work-card statcan">
               {statcan.current && <div className="h-current-badge"><i />Current</div>}
               <div className="h-work-head">
                 <div className="h-work-title-row">
@@ -586,16 +527,16 @@ function HeistTheme({ accent, showGithub }) {
                 ))}
               </ol>
               <div className="h-highlights">
-                {statcan.highlights.map((item) => (
-                  <div key={item.title}>
+                {statcan.highlights.map((item, index) => (
+                  <div key={item.title} id={['evaluation', 'gitlab'][index]}>
                     <h4>{item.title}</h4>
                     <p className="h-narrative">{item.text}</p>
                   </div>
                 ))}
               </div>
-            </Reveal>
+            </div>
 
-            <Reveal className="h-card h-work-card jasmine" delay={80}>
+            <div id="jasmine" className="h-card h-work-card jasmine">
               <div className="h-card-sheen" />
               <div className="h-work-head">
                 <div className="h-work-title-row">
@@ -616,14 +557,14 @@ function HeistTheme({ accent, showGithub }) {
                   <StackTags items={jasmine.stack} />
                 </div>
               </div>
-            </Reveal>
+            </div>
           </div>
-        </Reveal>
+        </section>
 
-        <Reveal as="section" id="volunteering" data-nav-section="volunteering" className="h-section">
+        <section id="volunteering" data-nav-section="volunteering" className="h-section">
           <SectionHeader num="03" title="Volunteering" meta="/ COMMUNITY" />
           <div className="h-volunteer-list">
-            <Reveal className="h-card h-volunteer-card">
+            <div id="dfg" className="h-card h-volunteer-card">
               <div className="h-card-sheen" />
               {volunteering.current && <div className="h-current-badge"><i />Current</div>}
               <div className="h-work-head">
@@ -647,37 +588,42 @@ function HeistTheme({ accent, showGithub }) {
                   </div>
                 </div>
               </div>
-            </Reveal>
+            </div>
           </div>
-        </Reveal>
+        </section>
 
-        <Reveal as="section" data-nav-section="projects" className="h-section">
+        <section data-nav-section="projects" className="h-section">
           <SectionHeader num="04" title="Other Projects" meta="/ MORE BUILDS" />
           <div className="h-other-grid">
             {OTHER_PROJECTS.map((project, index) => (
               <OtherProjectCard key={project.id} project={project} delay={index * 80} />
             ))}
           </div>
-        </Reveal>
+        </section>
 
-        <Reveal as="section" id="skills" data-nav-section="skills" className="h-section">
-          <SectionHeader num="05" title="Toolkit" meta="/ THINGS I REACH FOR" />
+        <section id="ask" data-nav-section="ask" className="h-section">
+          <SectionHeader num="05" title="Ask Me" meta="/ ABOUT MY WORK" />
+          <AskMyWork />
+        </section>
+
+        <section id="skills" data-nav-section="skills" className="h-section">
+          <SectionHeader num="06" title="Toolkit" meta="/ THINGS I REACH FOR" />
           <div className="h-skills">
             {SKILLS.map((skill, index) => (
-              <Reveal key={skill.group} className="h-card h-skill-card" delay={index * 80}>
+              <div key={skill.group} className="h-card h-skill-card">
                 <div className="h-skill-grp">// {skill.group}</div>
                 {skill.items.map((item) => skill.url
                   ? <a key={item} className="h-skill-chip" href={skill.url} target="_blank" rel="noreferrer">{item}</a>
                   : <span key={item} className="h-skill-chip">{item}</span>)}
-              </Reveal>
+              </div>
             ))}
           </div>
-        </Reveal>
+        </section>
 
         {showGithub && (
-          <Reveal as="section" className="h-section" ref={ghSectionRef}>
-            <SectionHeader num="06" title="Commit Pulse" meta="/ LAST 52 WEEKS" />
-            <Reveal className="h-card h-gh">
+          <section className="h-section" ref={ghSectionRef}>
+            <SectionHeader num="07" title="Commit Pulse" meta="/ LAST 52 WEEKS" />
+            <div className="h-card h-gh">
               <div className="h-gh-head">
                 <span>@cheikhwade07</span>
                 <strong>
@@ -708,25 +654,25 @@ function HeistTheme({ accent, showGithub }) {
                 </span>
                 <span>{formatContribDate(contribRange?.end)}</span>
               </div>
-            </Reveal>
-          </Reveal>
+            </div>
+          </section>
         )}
 
-        <Reveal as="section" id="resume" data-nav-section="resume" className="h-section">
-          <SectionHeader num="07" title="Resume" meta="/ DOWNLOADABLE" />
+        <section id="resume" data-nav-section="resume" className="h-section">
+          <SectionHeader num="08" title="Resume" meta="/ DOWNLOADABLE" />
           <div className="h-resume-layout">
             <div className="h-card h-resume-card">
               <div className="h-card-links">
                 <LinkButton href={ME.resumeUrl} primary download>Download Resume ↓</LinkButton>
               </div>
-              <Reveal className="h-resume-preview">
+              <div className="h-resume-preview">
                 <img className="h-resume-img" src={ME.resumePreview} alt="Resume first page preview" loading="lazy" decoding="async" />
-              </Reveal>
+              </div>
             </div>
           </div>
-        </Reveal>
+        </section>
 
-        <Reveal as="section" id="contact" data-nav-section="contact" className="h-section">
+        <section id="contact" data-nav-section="contact" className="h-section">
           <div className="h-card h-contact-card">
             <h2>Let's build something.</h2>
             <div className="h-contact-row">
@@ -735,7 +681,7 @@ function HeistTheme({ accent, showGithub }) {
               <LinkButton href={ME.linkedin}>LinkedIn ↗</LinkButton>
             </div>
           </div>
-        </Reveal>
+        </section>
 
         <div className="h-foot">
           <span>© 2026 · CHEIKH WADE</span>
